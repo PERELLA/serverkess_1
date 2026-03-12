@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Shared Responsibility Model — All Providers</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #0d1117;
+    --surface: #161b22;
+    --surface2: #1c2333;
+    --border: #30363d;
+    --provider-accent: #388bfd;
+    --shared-accent: #bc8cff;
+    --customer-accent: #3fb950;
+    --aws: #ff9900;
+    --azure: #0078d4;
+    --gcp: #4285f4;
+    --oci: #c74634;
+    --text: #e6edf3;
+    --text-muted: #8b949e;
+    --text-dim: #6e7681;
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Syne', sans-serif;
+    min-height: 100vh;
+    padding: 32px 24px;
+  }
+
+  .header {
+    text-align: center;
+    margin-bottom: 32px;
+  }
+
+  .header h1 {
+    font-size: 2rem;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    color: var(--text);
+    margin-bottom: 6px;
+  }
+
+  .header .subtitle {
+    font-size: 0.8rem;
+    color: var(--text-dim);
+    font-family: 'JetBrains Mono', monospace;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .provider-pills {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    margin-top: 14px;
+    flex-wrap: wrap;
+  }
+
+  .provider-pill {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 0.72rem;
+    font-family: 'JetBrains Mono', monospace;
+    font-weight: 600;
+    border: 1px solid;
+    letter-spacing: 0.04em;
+  }
+
+  .pill-aws { color: var(--aws); border-color: rgba(255,153,0,0.3); background: rgba(255,153,0,0.08); }
+  .pill-azure { color: var(--azure); border-color: rgba(0,120,212,0.3); background: rgba(0,120,212,0.08); }
+  .pill-gcp { color: var(--gcp); border-color: rgba(66,133,244,0.3); background: rgba(66,133,244,0.08); }
+  .pill-oci { color: var(--oci); border-color: rgba(199,70,52,0.3); background: rgba(199,70,52,0.08); }
+
+  .grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 16px;
+    max-width: 1100px;
+    margin: 0 auto 20px;
+  }
+
+  .column {
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    overflow: hidden;
+  }
+
+  .col-provider { border-top: 3px solid var(--provider-accent); }
+  .col-shared   { border-top: 3px solid var(--shared-accent); }
+  .col-customer { border-top: 3px solid var(--customer-accent); }
+
+  .col-header {
+    padding: 14px 16px 12px;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .col-badge {
+    display: inline-block;
+    font-size: 0.62rem;
+    font-family: 'JetBrains Mono', monospace;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 2px 8px;
+    border-radius: 4px;
+    margin-bottom: 6px;
+  }
+
+  .badge-provider { background: rgba(56,139,253,0.15); color: var(--provider-accent); }
+  .badge-shared   { background: rgba(188,140,255,0.15); color: var(--shared-accent); }
+  .badge-customer { background: rgba(63,185,80,0.15); color: var(--customer-accent); }
+
+  .col-title {
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--text);
+    margin-bottom: 2px;
+  }
+
+  .col-subtitle {
+    font-size: 0.7rem;
+    color: var(--text-dim);
+    font-family: 'JetBrains Mono', monospace;
+    letter-spacing: 0.04em;
+  }
+
+  /* Provider services in provider column */
+  .provider-tabs {
+    display: flex;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface2);
+  }
+
+  .ptab {
+    flex: 1;
+    padding: 6px 4px;
+    text-align: center;
+    font-size: 0.62rem;
+    font-family: 'JetBrains Mono', monospace;
+    font-weight: 600;
+    cursor: pointer;
+    border: none;
+    background: transparent;
+    color: var(--text-dim);
+    transition: all 0.2s;
+    border-bottom: 2px solid transparent;
+    letter-spacing: 0.03em;
+  }
+
+  .ptab.active-aws  { color: var(--aws);   border-bottom-color: var(--aws); }
+  .ptab.active-azure{ color: var(--azure); border-bottom-color: var(--azure); }
+  .ptab.active-gcp  { color: var(--gcp);  border-bottom-color: var(--gcp); }
+  .ptab.active-oci  { color: var(--oci);  border-bottom-color: var(--oci); }
+
+  .ptab:hover { color: var(--text); }
+
+  .provider-content { display: none; }
+  .provider-content.active { display: block; }
+
+  .items-list {
+    padding: 12px 14px;
+    background: var(--bg);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .item {
+    padding-left: 12px;
+    border-left: 2px solid var(--border);
+    transition: border-color 0.2s;
+  }
+
+  .col-provider .item:hover { border-left-color: var(--provider-accent); }
+  .col-shared   .item:hover { border-left-color: var(--shared-accent); }
+  .col-customer .item:hover { border-left-color: var(--customer-accent); }
+
+  .item-title {
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--text);
+    margin-bottom: 2px;
+  }
+
+  .item-service {
+    font-size: 0.68rem;
+    font-family: 'JetBrains Mono', monospace;
+    color: var(--text-dim);
+    margin-bottom: 3px;
+  }
+
+  .item-desc {
+    font-size: 0.7rem;
+    color: var(--text-muted);
+    line-height: 1.4;
+  }
+
+  .footer-banner {
+    max-width: 1100px;
+    margin: 0 auto;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px 20px;
+    text-align: center;
+  }
+
+  .footer-banner p {
+    font-size: 0.72rem;
+    font-family: 'JetBrains Mono', monospace;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+  }
+
+  .footer-banner strong {
+    color: var(--text);
+  }
+
+  .dot {
+    display: inline-block;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    margin-right: 5px;
+    vertical-align: middle;
+  }
+
+  .dot-provider { background: var(--provider-accent); }
+  .dot-shared   { background: var(--shared-accent); }
+  .dot-customer { background: var(--customer-accent); }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>Shared Responsibility Model</h1>
+  <p class="subtitle">Serverless Architecture — Security Ownership Matrix</p>
+  <div class="provider-pills">
+    <span class="provider-pill pill-aws">▲ AWS</span>
+    <span class="provider-pill pill-azure">⬡ Azure</span>
+    <span class="provider-pill pill-gcp">◆ GCP</span>
+    <span class="provider-pill pill-oci">● Oracle Cloud</span>
+  </div>
+</div>
+
+<div class="grid">
+
+  <!-- CLOUD PROVIDER COLUMN -->
+  <div class="column col-provider">
+    <div class="col-header">
+      <div><span class="col-badge badge-provider">Provider Managed</span></div>
+      <div class="col-title">☁ Cloud Provider</div>
+      <div class="col-subtitle">Infrastructure &amp; Platform Layer</div>
+    </div>
+
+    <!-- Provider tabs -->
+    <div class="provider-tabs">
+      <button class="ptab active-aws" onclick="switchProvider('aws')">AWS</button>
+      <button class="ptab" onclick="switchProvider('azure')">Azure</button>
+      <button class="ptab" onclick="switchProvider('gcp')">GCP</button>
+      <button class="ptab" onclick="switchProvider('oci')">OCI</button>
+    </div>
+
+    <div id="pane-aws" class="provider-content active items-list">
+      <div class="item"><div class="item-title">Physical Servers</div><div class="item-service">AWS Nitro System / Hosted Hardware</div><div class="item-desc">Data center hardware, racks, and physical compute infrastructure</div></div>
+      <div class="item"><div class="item-title">Hypervisors</div><div class="item-service">AWS Nitro Hypervisor</div><div class="item-desc">Virtualization layer managing isolated execution environments</div></div>
+      <div class="item"><div class="item-title">Network Infrastructure</div><div class="item-service">VPC / AWS Global Backbone</div><div class="item-desc">Physical networking, switches, and backbone connectivity</div></div>
+      <div class="item"><div class="item-title">Physical Security</div><div class="item-service">AWS Facility Controls</div><div class="item-desc">Facility access, surveillance, and environmental protections</div></div>
+      <div class="item"><div class="item-title">Host OS Patching</div><div class="item-service">Lambda Execution Hosts</div><div class="item-desc">OS updates on the underlying compute hosts running Lambda</div></div>
+      <div class="item"><div class="item-title">Runtime Environment</div><div class="item-service">Lambda Managed Runtimes</div><div class="item-desc">Managed execution environments (Node.js, Python, Java, etc.)</div></div>
+      <div class="item"><div class="item-title">Availability &amp; Redundancy</div><div class="item-service">Multi-AZ / Global Infra</div><div class="item-desc">SLA-backed uptime, failover, and disaster recovery of platform</div></div>
+    </div>
+
+    <div id="pane-azure" class="provider-content items-list">
+      <div class="item"><div class="item-title">Physical Servers</div><div class="item-service">Azure Hardware / DCaaS</div><div class="item-desc">Data center hardware, racks, and physical compute infrastructure</div></div>
+      <div class="item"><div class="item-title">Hypervisors</div><div class="item-service">Azure Hyper-V / Gen2 VMs</div><div class="item-desc">Virtualization layer managing isolated execution environments</div></div>
+      <div class="item"><div class="item-title">Network Infrastructure</div><div class="item-service">Azure VNet / ExpressRoute</div><div class="item-desc">Physical networking, switches, and backbone connectivity</div></div>
+      <div class="item"><div class="item-title">Physical Security</div><div class="item-service">Azure Facility Controls</div><div class="item-desc">Facility access, surveillance, and environmental protections</div></div>
+      <div class="item"><div class="item-title">Host OS Patching</div><div class="item-service">Functions Host OS</div><div class="item-desc">OS updates on the underlying compute hosts running Azure Functions</div></div>
+      <div class="item"><div class="item-title">Runtime Environment</div><div class="item-service">Azure Functions Runtimes</div><div class="item-desc">Managed execution environments (.NET, Node.js, Python, Java)</div></div>
+      <div class="item"><div class="item-title">Availability &amp; Redundancy</div><div class="item-service">Azure Regions / Zones</div><div class="item-desc">SLA-backed uptime, failover, and disaster recovery of platform</div></div>
+    </div>
+
+    <div id="pane-gcp" class="provider-content items-list">
+      <div class="item"><div class="item-title">Physical Servers</div><div class="item-service">GCP Custom Silicon / Titanium Security</div><div class="item-desc">Data center hardware, racks, and physical compute infrastructure</div></div>
+      <div class="item"><div class="item-title">Hypervisors</div><div class="item-service">KVM-based Hypervisor</div><div class="item-desc">Virtualization layer managing isolated execution environments</div></div>
+      <div class="item"><div class="item-title">Network Infrastructure</div><div class="item-service">VPC / Cloud Interconnect</div><div class="item-desc">Physical networking, switches, and backbone connectivity</div></div>
+      <div class="item"><div class="item-title">Physical Security</div><div class="item-service">GCP Facility Controls</div><div class="item-desc">Facility access, surveillance, and environmental protections</div></div>
+      <div class="item"><div class="item-title">Host OS Patching</div><div class="item-service">Cloud Functions Host OS</div><div class="item-desc">OS updates on the underlying compute hosts</div></div>
+      <div class="item"><div class="item-title">Runtime Environment</div><div class="item-service">Cloud Functions Gen2 Runtimes</div><div class="item-desc">Managed execution environments (Node.js, Python, Go, Java)</div></div>
+      <div class="item"><div class="item-title">Availability &amp; Redundancy</div><div class="item-service">Multi-Region / Global LB</div><div class="item-desc">SLA-backed uptime, failover, and disaster recovery of platform</div></div>
+    </div>
+
+    <div id="pane-oci" class="provider-content items-list">
+      <div class="item"><div class="item-title">Physical Servers</div><div class="item-service">OCI Bare Metal Compute</div><div class="item-desc">Data center hardware, racks, and physical compute infrastructure</div></div>
+      <div class="item"><div class="item-title">Hypervisors</div><div class="item-service">OCI KVM Hypervisor</div><div class="item-desc">Virtualization layer managing isolated execution environments</div></div>
+      <div class="item"><div class="item-title">Network Infrastructure</div><div class="item-service">VCN / FastConnect</div><div class="item-desc">Physical networking, switches, and backbone connectivity</div></div>
+      <div class="item"><div class="item-title">Physical Security</div><div class="item-service">OCI Facility Controls</div><div class="item-desc">Facility access, surveillance, and environmental protections</div></div>
+      <div class="item"><div class="item-title">Host OS Patching</div><div class="item-service">OCI Functions Host OS</div><div class="item-desc">OS updates on the underlying compute hosts running OCI Functions</div></div>
+      <div class="item"><div class="item-title">Runtime Environment</div><div class="item-service">OCI Functions (Fn Project)</div><div class="item-desc">Managed execution environments (Java, Python, Node.js, Ruby, Go)</div></div>
+      <div class="item"><div class="item-title">Availability &amp; Redundancy</div><div class="item-service">OCI Regions / AD / FD</div><div class="item-desc">SLA-backed uptime, failover, and disaster recovery of platform</div></div>
+    </div>
+  </div>
+
+  <!-- SHARED COLUMN -->
+  <div class="column col-shared">
+    <div class="col-header">
+      <div><span class="col-badge badge-shared">Joint Ownership</span></div>
+      <div class="col-title">⚡ Shared</div>
+      <div class="col-subtitle">Collaborative Security Controls</div>
+    </div>
+    <div class="items-list">
+      <div class="item"><div class="item-title">Encryption Key Management</div><div class="item-desc">Provider offers KMS (AWS KMS / Azure Key Vault / Cloud KMS / OCI Vault); customer manages key policies and rotation schedules</div></div>
+      <div class="item"><div class="item-title">Logging &amp; Monitoring</div><div class="item-desc">Provider supplies tools (CloudWatch / Azure Monitor / Cloud Logging / OCI Logging); customer configures and reviews alerts</div></div>
+      <div class="item"><div class="item-title">Incident Response</div><div class="item-desc">Provider handles platform-level incidents; customer handles app-level response and forensics</div></div>
+      <div class="item"><div class="item-title">Egress Rules</div><div class="item-desc">Provider enforces VPC/VNet/VCN controls; customer defines allowed outbound policies and destinations</div></div>
+      <div class="item"><div class="item-title">Compliance &amp; Auditing</div><div class="item-desc">Provider maintains platform certifications; customer ensures workload and data compliance</div></div>
+      <div class="item"><div class="item-title">Data Encryption (In Transit)</div><div class="item-desc">Provider offers TLS endpoints; customer must enforce and validate encryption for all service communication</div></div>
+      <div class="item"><div class="item-title">Patch Management</div><div class="item-desc">Provider patches platform and managed runtimes; customer patches custom runtimes, dependencies, and layers</div></div>
+    </div>
+  </div>
+
+  <!-- CUSTOMER COLUMN -->
+  <div class="column col-customer">
+    <div class="col-header">
+      <div><span class="col-badge badge-customer">Customer Managed</span></div>
+      <div class="col-title">🔐 Customer</div>
+      <div class="col-subtitle">Your Security Responsibilities</div>
+    </div>
+    <div class="items-list">
+      <div class="item"><div class="item-title">IAM Roles &amp; Policies</div><div class="item-desc">Defining least-privilege access controls for functions and services across all providers</div></div>
+      <div class="item"><div class="item-title">Secrets Management</div><div class="item-desc">Storing and rotating API keys, credentials, and tokens securely using provider vaults or third-party tools</div></div>
+      <div class="item"><div class="item-title">Application Code Security</div><div class="item-desc">Secure coding practices, input validation, dependency scanning, and SAST/DAST integration</div></div>
+      <div class="item"><div class="item-title">Data Classification</div><div class="item-desc">Identifying, labeling, and protecting sensitive data at rest across all storage services</div></div>
+      <div class="item"><div class="item-title">Function Permissions</div><div class="item-desc">Scoping execution roles to minimum required resource access; avoiding wildcard permissions</div></div>
+      <div class="item"><div class="item-title">API Gateway Configuration</div><div class="item-desc">Authentication, rate limiting, WAF rules, and input validation at the API layer</div></div>
+      <div class="item"><div class="item-title">Business Continuity</div><div class="item-desc">Backup strategies, multi-region deployment, RTO/RPO planning, and recovery testing</div></div>
+    </div>
+  </div>
+
+</div>
+
+<div class="footer-banner">
+  <p>
+    <span class="dot dot-provider"></span><strong>Provider</strong> secures the infrastructure &nbsp;|&nbsp;
+    <span class="dot dot-shared"></span><strong>Shared</strong> responsibility requires coordination &nbsp;|&nbsp;
+    <span class="dot dot-customer"></span><strong>Customer</strong> owns application &amp; data security
+    &nbsp;&nbsp;—&nbsp;&nbsp; <strong>Know Your Boundaries</strong>
+  </p>
+  <p style="margin-top:6px; font-size:0.62rem; color:var(--text-dim);">Serverless Architecture Course — Reference Material</p>
+</div>
+
+<script>
+  const tabs = document.querySelectorAll('.ptab');
+  const providers = ['aws','azure','gcp','oci'];
+
+  function switchProvider(id) {
+    providers.forEach(p => {
+      document.getElementById('pane-' + p).classList.remove('active');
+    });
+    tabs.forEach(t => {
+      t.classList.remove('active-aws','active-azure','active-gcp','active-oci');
+    });
+    document.getElementById('pane-' + id).classList.add('active');
+    const idx = providers.indexOf(id);
+    tabs[idx].classList.add('active-' + id);
+  }
+</script>
+</body>
+</html>

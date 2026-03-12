@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Shared Responsibility Model — Provider Agnostic</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #0d1117;
+    --surface: #161b22;
+    --surface2: #1c2333;
+    --border: #30363d;
+    --provider-accent: #388bfd;
+    --shared-accent: #bc8cff;
+    --customer-accent: #3fb950;
+    --text: #e6edf3;
+    --text-muted: #8b949e;
+    --text-dim: #6e7681;
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Syne', sans-serif;
+    min-height: 100vh;
+    padding: 32px 24px;
+  }
+
+  .header {
+    text-align: center;
+    margin-bottom: 32px;
+  }
+
+  .header h1 {
+    font-size: 2rem;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    color: var(--text);
+    margin-bottom: 6px;
+  }
+
+  .header .subtitle {
+    font-size: 0.8rem;
+    color: var(--text-dim);
+    font-family: 'JetBrains Mono', monospace;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .header .tag {
+    display: inline-block;
+    margin-top: 10px;
+    font-size: 0.68rem;
+    font-family: 'JetBrains Mono', monospace;
+    color: var(--shared-accent);
+    border: 1px solid rgba(188,140,255,0.3);
+    background: rgba(188,140,255,0.06);
+    padding: 3px 12px;
+    border-radius: 20px;
+    letter-spacing: 0.06em;
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 16px;
+    max-width: 1100px;
+    margin: 0 auto 20px;
+  }
+
+  .column {
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    overflow: hidden;
+  }
+
+  .col-provider { border-top: 3px solid var(--provider-accent); }
+  .col-shared   { border-top: 3px solid var(--shared-accent); }
+  .col-customer { border-top: 3px solid var(--customer-accent); }
+
+  .col-header {
+    padding: 14px 16px 12px;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .col-badge {
+    display: inline-block;
+    font-size: 0.62rem;
+    font-family: 'JetBrains Mono', monospace;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 2px 8px;
+    border-radius: 4px;
+    margin-bottom: 6px;
+  }
+
+  .badge-provider { background: rgba(56,139,253,0.15); color: var(--provider-accent); }
+  .badge-shared   { background: rgba(188,140,255,0.15); color: var(--shared-accent); }
+  .badge-customer { background: rgba(63,185,80,0.15); color: var(--customer-accent); }
+
+  .col-title {
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--text);
+    margin-bottom: 2px;
+  }
+
+  .col-subtitle {
+    font-size: 0.7rem;
+    color: var(--text-dim);
+    font-family: 'JetBrains Mono', monospace;
+    letter-spacing: 0.04em;
+  }
+
+  .items-list {
+    padding: 12px 14px;
+    background: var(--bg);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .item {
+    padding-left: 12px;
+    border-left: 2px solid var(--border);
+    transition: border-color 0.15s;
+  }
+
+  .col-provider .item:hover { border-left-color: var(--provider-accent); }
+  .col-shared   .item:hover { border-left-color: var(--shared-accent); }
+  .col-customer .item:hover { border-left-color: var(--customer-accent); }
+
+  .item-title {
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--text);
+    margin-bottom: 3px;
+  }
+
+  .item-desc {
+    font-size: 0.7rem;
+    color: var(--text-muted);
+    line-height: 1.45;
+  }
+
+  /* Compliance tags */
+  .compliance-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    margin-top: 5px;
+  }
+
+  .ctag {
+    font-size: 0.58rem;
+    font-family: 'JetBrains Mono', monospace;
+    padding: 1px 6px;
+    border-radius: 3px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+  }
+
+  .ctag-soc2   { background: rgba(56,139,253,0.12); color: #7ab3ff; }
+  .ctag-iso    { background: rgba(188,140,255,0.12); color: #d0aaff; }
+  .ctag-hipaa  { background: rgba(63,185,80,0.12); color: #85e89d; }
+  .ctag-pci    { background: rgba(255,165,0,0.12); color: #ffcf6b; }
+  .ctag-fedramp{ background: rgba(199,70,52,0.12); color: #ff9982; }
+  .ctag-cmmc   { background: rgba(255,255,100,0.10); color: #f0e070; }
+
+  .footer-banner {
+    max-width: 1100px;
+    margin: 0 auto;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px 20px;
+    text-align: center;
+  }
+
+  .footer-banner p {
+    font-size: 0.72rem;
+    font-family: 'JetBrains Mono', monospace;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+  }
+
+  .footer-banner strong { color: var(--text); }
+
+  .dot {
+    display: inline-block;
+    width: 7px; height: 7px;
+    border-radius: 50%;
+    margin-right: 5px;
+    vertical-align: middle;
+  }
+
+  .dot-provider { background: var(--provider-accent); }
+  .dot-shared   { background: var(--shared-accent); }
+  .dot-customer { background: var(--customer-accent); }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>Shared Responsibility Model</h1>
+  <p class="subtitle">Serverless Architecture — Security Ownership Matrix</p>
+  <span class="tag">Provider-Agnostic Framework</span>
+</div>
+
+<div class="grid">
+
+  <!-- PROVIDER COLUMN -->
+  <div class="column col-provider">
+    <div class="col-header">
+      <div><span class="col-badge badge-provider">Provider Managed</span></div>
+      <div class="col-title">☁ Cloud Provider</div>
+      <div class="col-subtitle">Infrastructure &amp; Platform Layer</div>
+    </div>
+    <div class="items-list">
+      <div class="item">
+        <div class="item-title">Physical Servers</div>
+        <div class="item-desc">Data center hardware, racks, and physical compute infrastructure</div>
+      </div>
+      <div class="item">
+        <div class="item-title">Hypervisors</div>
+        <div class="item-desc">Virtualization layer managing isolated execution environments for each function invocation</div>
+      </div>
+      <div class="item">
+        <div class="item-title">Network Infrastructure</div>
+        <div class="item-desc">Physical networking, switches, and backbone connectivity between services</div>
+      </div>
+      <div class="item">
+        <div class="item-title">Physical Security</div>
+        <div class="item-desc">Facility access controls, surveillance, and environmental protections</div>
+      </div>
+      <div class="item">
+        <div class="item-title">Host OS Patching</div>
+        <div class="item-desc">Operating system updates on the underlying compute hosts running serverless functions</div>
+      </div>
+      <div class="item">
+        <div class="item-title">Runtime Environment</div>
+        <div class="item-desc">Managed execution environments (e.g., Node.js, Python, Java, .NET) and their security updates</div>
+      </div>
+      <div class="item">
+        <div class="item-title">Availability &amp; Redundancy</div>
+        <div class="item-desc">SLA-backed uptime, auto-failover, and disaster recovery of the serverless platform</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SHARED COLUMN -->
+  <div class="column col-shared">
+    <div class="col-header">
+      <div><span class="col-badge badge-shared">Joint Ownership</span></div>
+      <div class="col-title">⚡ Shared</div>
+      <div class="col-subtitle">Collaborative Security Controls</div>
+    </div>
+    <div class="items-list">
+      <div class="item">
+        <div class="item-title">Encryption Key Management</div>
+        <div class="item-desc">Provider offers managed KMS; customer manages key policies, rotation schedules, and access grants</div>
+      </div>
+      <div class="item">
+        <div class="item-title">Logging &amp; Monitoring</div>
+        <div class="item-desc">Provider supplies log aggregation tools; customer configures retention, alerting, and review procedures</div>
+      </div>
+      <div class="item">
+        <div class="item-title">Incident Response</div>
+        <div class="item-desc">Provider handles platform-level incidents; customer handles app-level response and business impact</div>
+      </div>
+      <div class="item">
+        <div class="item-title">Egress Rules</div>
+        <div class="item-desc">Provider enforces virtual network controls; customer defines allowed outbound destinations and policies</div>
+      </div>
+      <div class="item">
+        <div class="item-title">Compliance &amp; Auditing</div>
+        <div class="item-desc">Provider maintains platform certifications; customer ensures workload, data, and process compliance</div>
+      </div>
+      <div class="item">
+        <div class="item-title">Data Encryption (In Transit)</div>
+        <div class="item-desc">Provider offers TLS endpoints; customer must enforce and validate usage across all service calls</div>
+      </div>
+      <div class="item">
+        <div class="item-title">Patch Management</div>
+        <div class="item-desc">Provider patches platform and managed runtimes; customer patches custom runtimes and dependencies</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CUSTOMER COLUMN -->
+  <div class="column col-customer">
+    <div class="col-header">
+      <div><span class="col-badge badge-customer">Customer Managed</span></div>
+      <div class="col-title">🔐 Customer</div>
+      <div class="col-subtitle">Your Security Responsibilities</div>
+    </div>
+    <div class="items-list">
+      <div class="item">
+        <div class="item-title">IAM Roles &amp; Policies</div>
+        <div class="item-desc">Defining least-privilege access controls for functions and all downstream services</div>
+      </div>
+      <div class="item">
+        <div class="item-title">Secrets Management</div>
+        <div class="item-desc">Storing and rotating API keys, credentials, and tokens; avoiding hardcoded secrets in code or environment variables</div>
+      </div>
+      <div class="item">
+        <div class="item-title">Application Code Security</div>
+        <div class="item-desc">Secure coding practices, input validation, dependency scanning, and SAST/DAST integration in CI/CD</div>
+      </div>
+      <div class="item">
+        <div class="item-title">Data Classification</div>
+        <div class="item-desc">Identifying, labeling, and protecting sensitive data at rest across all storage and database services</div>
+      </div>
+      <div class="item">
+        <div class="item-title">Function Permissions</div>
+        <div class="item-desc">Scoping execution roles to minimum required resource access; avoiding wildcard permissions</div>
+      </div>
+      <div class="item">
+        <div class="item-title">API Gateway Configuration</div>
+        <div class="item-desc">Authentication enforcement, rate limiting, WAF rules, and input validation at the API layer</div>
+      </div>
+      <div class="item">
+        <div class="item-title">Business Continuity</div>
+        <div class="item-desc">Backup strategies, multi-region deployment, RTO/RPO planning, and periodic recovery testing</div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<div class="footer-banner">
+  <p>
+    <span class="dot dot-provider"></span><strong>Provider</strong> secures the infrastructure &nbsp;|&nbsp;
+    <span class="dot dot-shared"></span><strong>Shared</strong> responsibility requires coordination &nbsp;|&nbsp;
+    <span class="dot dot-customer"></span><strong>Customer</strong> owns application &amp; data security
+    &nbsp;&nbsp;—&nbsp;&nbsp; <strong>Security Is a Shared Commitment — Know Your Boundaries</strong>
+  </p>
+  <p style="margin-top:6px; font-size:0.62rem; color:var(--text-dim);">Serverless Architecture Course — Reference Material</p>
+</div>
+
+</body>
+</html>
