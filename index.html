@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Schellman Serverless Architecture — Course Assets</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #0d1117;
+    --surface: #161b22;
+    --border: #30363d;
+    --border-light: #3d444d;
+    --accent: #3fb950;
+    --accent2: #388bfd;
+    --accent3: #bc8cff;
+    --text: #e6edf3;
+    --text-muted: #8b949e;
+    --text-dim: #6e7681;
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Syne', sans-serif;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 40px 24px;
+  }
+
+  .header {
+    text-align: center;
+    margin-bottom: 48px;
+  }
+
+  .eyebrow {
+    font-size: 0.68rem;
+    font-family: 'JetBrains Mono', monospace;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--text-dim);
+    margin-bottom: 10px;
+  }
+
+  h1 {
+    font-size: 2rem;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    color: var(--text);
+    margin-bottom: 8px;
+  }
+
+  .subtitle {
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    font-family: 'JetBrains Mono', monospace;
+  }
+
+  .cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 16px;
+    max-width: 960px;
+    width: 100%;
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 24px;
+    text-decoration: none;
+    color: inherit;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    transition: border-color 0.2s, transform 0.2s, background 0.2s;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+  }
+
+  .card-1::before { background: var(--accent2); }
+  .card-2::before { background: var(--accent3); }
+  .card-3::before { background: var(--accent); }
+
+  .card:hover {
+    border-color: var(--border-light);
+    transform: translateY(-2px);
+    background: #1c2333;
+  }
+
+  .card-icon {
+    font-size: 1.8rem;
+  }
+
+  .card-label {
+    font-size: 0.6rem;
+    font-family: 'JetBrains Mono', monospace;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 4px;
+    display: inline-block;
+    width: fit-content;
+  }
+
+  .label-1 { background: rgba(56,139,253,0.15); color: var(--accent2); }
+  .label-2 { background: rgba(188,140,255,0.15); color: var(--accent3); }
+  .label-3 { background: rgba(63,185,80,0.15); color: var(--accent); }
+
+  .card h2 {
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--text);
+    line-height: 1.3;
+  }
+
+  .card p {
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    line-height: 1.5;
+    font-family: 'JetBrains Mono', monospace;
+  }
+
+  .card-arrow {
+    margin-top: auto;
+    font-size: 0.7rem;
+    font-family: 'JetBrains Mono', monospace;
+    color: var(--text-dim);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding-top: 8px;
+    border-top: 1px solid var(--border);
+    transition: color 0.2s;
+  }
+
+  .card:hover .card-arrow { color: var(--text-muted); }
+
+  .footer {
+    margin-top: 48px;
+    font-size: 0.62rem;
+    font-family: 'JetBrains Mono', monospace;
+    color: var(--text-dim);
+    letter-spacing: 0.06em;
+    text-align: center;
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <p class="eyebrow">Schellman &mdash; Course Reference Materials</p>
+  <h1>Serverless Architecture</h1>
+  <p class="subtitle">Interactive diagrams for Rise 360 deployment</p>
+</div>
+
+<div class="cards">
+
+  <a href="shared-responsibility-all-providers.html" class="card card-1">
+    <div class="card-icon">☁</div>
+    <span class="card-label label-1">Multi-Provider</span>
+    <h2>Shared Responsibility Model — All Providers</h2>
+    <p>Interactive security ownership matrix with tabbed views for AWS, Azure, GCP, and Oracle Cloud.</p>
+    <div class="card-arrow">→ Open diagram</div>
+  </a>
+
+  <a href="shared-responsibility-agnostic.html" class="card card-2">
+    <div class="card-icon">⚡</div>
+    <span class="card-label label-2">Provider-Agnostic</span>
+    <h2>Shared Responsibility Model — Agnostic</h2>
+    <p>Framework-neutral security ownership matrix covering provider, shared, and customer layers.</p>
+    <div class="card-arrow">→ Open diagram</div>
+  </a>
+
+  <a href="ecommerce-architecture-agnostic.html" class="card card-3">
+    <div class="card-icon">🛒</div>
+    <span class="card-label label-3">Architecture</span>
+    <h2>Serverless E-Commerce Platform</h2>
+    <p>Provider-agnostic event-driven architecture diagram with function cards, managed services, and security layer.</p>
+    <div class="card-arrow">→ Open diagram</div>
+  </a>
+
+</div>
+
+<div class="footer">
+  Serverless Architecture Course &mdash; Rise 360 Web Object Assets
+</div>
+
+</body>
+</html>
