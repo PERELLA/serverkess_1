@@ -1,0 +1,684 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Serverless E-Commerce Platform Architecture</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #0a0f0d;
+    --surface: #0f1a14;
+    --surface2: #162010;
+    --border: #1e3025;
+    --border-light: #2a4035;
+    --accent: #3fb950;
+    --accent2: #56d364;
+    --accent-dim: rgba(63,185,80,0.15);
+    --blue: #388bfd;
+    --purple: #bc8cff;
+    --orange: #f0883e;
+    --yellow: #e3b341;
+    --text: #d1e8d5;
+    --text-muted: #7aab82;
+    --text-dim: #4a7055;
+    --arrow: #2a5038;
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Syne', sans-serif;
+    padding: 28px 20px;
+  }
+
+  .header {
+    text-align: center;
+    margin-bottom: 24px;
+  }
+
+  .header h1 {
+    font-size: 1.7rem;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    color: var(--text);
+    margin-bottom: 4px;
+  }
+
+  .header .sub {
+    font-size: 0.72rem;
+    font-family: 'JetBrains Mono', monospace;
+    color: var(--text-dim);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  .header .tags {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-top: 10px;
+  }
+
+  .htag {
+    font-size: 0.63rem;
+    font-family: 'JetBrains Mono', monospace;
+    padding: 2px 10px;
+    border-radius: 20px;
+    border: 1px solid var(--border-light);
+    color: var(--text-muted);
+    letter-spacing: 0.04em;
+  }
+
+  /* Main layout */
+  .arch-layout {
+    display: grid;
+    grid-template-columns: 120px 130px 1fr 220px;
+    gap: 0;
+    max-width: 1100px;
+    margin: 0 auto;
+    min-height: 580px;
+    position: relative;
+  }
+
+  /* Column headers */
+  .col-label {
+    font-size: 0.58rem;
+    font-family: 'JetBrains Mono', monospace;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--text-dim);
+    padding: 6px 10px;
+    border-bottom: 1px solid var(--border);
+    text-align: center;
+  }
+
+  .lane {
+    border-right: 1px solid var(--border);
+    padding: 12px 8px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .lane:last-child { border-right: none; }
+
+  /* Client boxes */
+  .client-box {
+    background: var(--surface);
+    border: 1px solid var(--border-light);
+    border-radius: 8px;
+    padding: 8px 10px;
+    text-align: center;
+    width: 90px;
+    transition: border-color 0.2s, transform 0.2s;
+    cursor: default;
+  }
+
+  .client-box:hover {
+    border-color: var(--accent);
+    transform: translateY(-1px);
+  }
+
+  .client-icon { font-size: 1.3rem; margin-bottom: 4px; }
+  .client-label { font-size: 0.65rem; font-weight: 600; color: var(--text); }
+  .client-sub { font-size: 0.55rem; font-family: 'JetBrains Mono', monospace; color: var(--text-dim); margin-top: 1px; }
+
+  /* Gateway box */
+  .gateway-box {
+    background: var(--surface2);
+    border: 2px solid var(--accent);
+    border-radius: 10px;
+    padding: 12px;
+    text-align: center;
+    width: 100px;
+    position: relative;
+  }
+
+  .gateway-icon { font-size: 1.6rem; margin-bottom: 6px; }
+  .gateway-label { font-size: 0.75rem; font-weight: 700; color: var(--accent2); }
+  .gateway-sub { font-size: 0.58rem; font-family: 'JetBrains Mono', monospace; color: var(--text-dim); margin-top: 3px; line-height: 1.5; }
+
+  .gateway-features {
+    margin-top: 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .gf-tag {
+    font-size: 0.55rem;
+    font-family: 'JetBrains Mono', monospace;
+    background: var(--accent-dim);
+    color: var(--accent2);
+    padding: 2px 6px;
+    border-radius: 3px;
+    text-align: center;
+  }
+
+  /* Functions area */
+  .functions-area {
+    padding: 12px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .function-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 6px;
+  }
+
+  .fn-card {
+    background: var(--surface);
+    border: 1px solid var(--border-light);
+    border-radius: 7px;
+    padding: 8px 10px;
+    transition: all 0.2s;
+    cursor: default;
+    position: relative;
+  }
+
+  .fn-card:hover {
+    border-color: var(--accent);
+    background: var(--surface2);
+    transform: translateY(-1px);
+  }
+
+  .fn-icon { font-size: 1.1rem; margin-bottom: 4px; }
+  .fn-name { font-size: 0.72rem; font-weight: 700; color: var(--text); margin-bottom: 2px; }
+  .fn-type { font-size: 0.58rem; font-family: 'JetBrains Mono', monospace; color: var(--accent); }
+
+  /* Grouped service panels */
+  .service-group {
+    background: var(--surface);
+    border: 1px solid var(--border-light);
+    border-radius: 8px;
+    padding: 10px;
+    margin-bottom: 8px;
+  }
+
+  .sg-label {
+    font-size: 0.58rem;
+    font-family: 'JetBrains Mono', monospace;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--text-dim);
+    margin-bottom: 8px;
+    padding-bottom: 5px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .sg-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+  }
+
+  .svc-card {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 7px 8px;
+    text-align: center;
+    transition: all 0.2s;
+    cursor: default;
+  }
+
+  .svc-card:hover {
+    border-color: var(--accent);
+    background: var(--surface);
+  }
+
+  .svc-icon { font-size: 1.1rem; margin-bottom: 3px; }
+  .svc-name { font-size: 0.65rem; font-weight: 600; color: var(--text); }
+  .svc-desc { font-size: 0.55rem; font-family: 'JetBrains Mono', monospace; color: var(--text-dim); margin-top: 2px; }
+
+  /* Event bus */
+  .event-bus {
+    max-width: 1100px;
+    margin: 10px auto 8px;
+    background: var(--surface2);
+    border: 1px solid var(--accent);
+    border-radius: 7px;
+    padding: 8px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .eb-label {
+    font-size: 0.7rem;
+    font-weight: 700;
+    color: var(--accent2);
+    font-family: 'JetBrains Mono', monospace;
+    letter-spacing: 0.08em;
+  }
+
+  .eb-events {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  .ev-tag {
+    font-size: 0.58rem;
+    font-family: 'JetBrains Mono', monospace;
+    background: var(--accent-dim);
+    color: var(--accent);
+    padding: 2px 8px;
+    border-radius: 4px;
+    letter-spacing: 0.04em;
+  }
+
+  /* Security layer */
+  .security-layer {
+    max-width: 1100px;
+    margin: 0 auto 6px;
+    background: var(--surface);
+    border: 1px solid var(--border-light);
+    border-radius: 6px;
+    padding: 7px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .sl-label {
+    font-size: 0.6rem;
+    font-family: 'JetBrains Mono', monospace;
+    color: var(--text-dim);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    margin-right: 12px;
+  }
+
+  .sl-items {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  .sl-tag {
+    font-size: 0.58rem;
+    font-family: 'JetBrains Mono', monospace;
+    background: rgba(56,139,253,0.08);
+    border: 1px solid rgba(56,139,253,0.2);
+    color: #7ab3ff;
+    padding: 2px 8px;
+    border-radius: 3px;
+    letter-spacing: 0.03em;
+  }
+
+  /* Legend */
+  .legend {
+    max-width: 1100px;
+    margin: 0 auto;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+
+  .legend-box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 10px 14px;
+    flex: 1;
+    min-width: 180px;
+  }
+
+  .legend-title {
+    font-size: 0.6rem;
+    font-family: 'JetBrains Mono', monospace;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--text-dim);
+    margin-bottom: 8px;
+    padding-bottom: 5px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    margin-bottom: 5px;
+  }
+
+  .li-arrow {
+    width: 24px;
+    height: 2px;
+    background: var(--accent);
+    border-radius: 1px;
+    flex-shrink: 0;
+    position: relative;
+  }
+
+  .li-arrow::after {
+    content: '';
+    position: absolute;
+    right: -1px;
+    top: -3px;
+    width: 0;
+    height: 0;
+    border-left: 5px solid var(--accent);
+    border-top: 3px solid transparent;
+    border-bottom: 3px solid transparent;
+  }
+
+  .li-arrow-dashed {
+    width: 24px;
+    height: 2px;
+    border-top: 2px dashed var(--text-dim);
+    flex-shrink: 0;
+    position: relative;
+  }
+
+  .li-text {
+    font-size: 0.63rem;
+    color: var(--text-muted);
+    font-family: 'JetBrains Mono', monospace;
+  }
+
+  .kc-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 4px;
+    font-size: 0.63rem;
+    color: var(--text-muted);
+    font-family: 'JetBrains Mono', monospace;
+  }
+
+  .kc-dot {
+    width: 5px; height: 5px;
+    background: var(--accent);
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  /* Column headers row */
+  .col-headers {
+    display: grid;
+    grid-template-columns: 120px 130px 1fr 220px;
+    max-width: 1100px;
+    margin: 0 auto 0;
+    border: 1px solid var(--border);
+    border-radius: 8px 8px 0 0;
+    overflow: hidden;
+  }
+
+  .arch-body {
+    display: grid;
+    grid-template-columns: 120px 130px 1fr 220px;
+    max-width: 1100px;
+    margin: 0 auto 10px;
+    border: 1px solid var(--border);
+    border-top: none;
+    border-radius: 0 0 8px 8px;
+    overflow: hidden;
+  }
+
+  /* Tooltip */
+  .fn-card[data-tip]:hover::after {
+    content: attr(data-tip);
+    position: absolute;
+    bottom: calc(100% + 6px);
+    left: 50%;
+    transform: translateX(-50%);
+    background: #1c2333;
+    border: 1px solid var(--border-light);
+    color: var(--text);
+    font-size: 0.6rem;
+    padding: 5px 8px;
+    border-radius: 5px;
+    white-space: nowrap;
+    z-index: 10;
+    font-family: 'JetBrains Mono', monospace;
+    pointer-events: none;
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>Serverless E-Commerce Platform Architecture</h1>
+  <p class="sub">Event-Driven &nbsp;|&nbsp; Auto-Scaling &nbsp;|&nbsp; Pay-Per-Use &nbsp;|&nbsp; Fully Managed Infrastructure</p>
+  <div class="tags">
+    <span class="htag">Provider-Agnostic</span>
+    <span class="htag">FaaS Pattern</span>
+    <span class="htag">Microservices</span>
+    <span class="htag">Zero Server Management</span>
+  </div>
+</div>
+
+<!-- Column headers -->
+<div class="col-headers">
+  <div class="col-label">Clients</div>
+  <div class="col-label">API Gateway</div>
+  <div class="col-label">Functions (FaaS)</div>
+  <div class="col-label">Managed Services &amp; Ops</div>
+</div>
+
+<!-- Main architecture body -->
+<div class="arch-body">
+
+  <!-- CLIENTS -->
+  <div class="lane" style="padding-top:16px;">
+    <div class="client-box">
+      <div class="client-icon">🖥</div>
+      <div class="client-label">Web App</div>
+      <div class="client-sub">React / Vue.js</div>
+    </div>
+    <div class="client-box">
+      <div class="client-icon">📱</div>
+      <div class="client-label">Mobile App</div>
+      <div class="client-sub">iOS / Android</div>
+    </div>
+    <div class="client-box">
+      <div class="client-icon">🛠</div>
+      <div class="client-label">Admin Dashboard</div>
+      <div class="client-sub">Internal Tools</div>
+    </div>
+  </div>
+
+  <!-- API GATEWAY -->
+  <div class="lane" style="justify-content: center;">
+    <div class="gateway-box">
+      <div class="gateway-icon">🌐</div>
+      <div class="gateway-label">API Gateway</div>
+      <div class="gateway-features">
+        <div class="gf-tag">Auth / JWT</div>
+        <div class="gf-tag">Rate Limiting</div>
+        <div class="gf-tag">Routing</div>
+        <div class="gf-tag">Validation</div>
+        <div class="gf-tag">WAF Rules</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- FUNCTIONS -->
+  <div class="functions-area">
+    <div class="function-row">
+      <div class="fn-card" data-tip="Validates JWT tokens, enforces OAuth scopes">
+        <div class="fn-icon">🔑</div>
+        <div class="fn-name">Authorizer</div>
+        <div class="fn-type">JWT / OAuth</div>
+      </div>
+      <div class="fn-card" data-tip="Handles catalog search, filtering, and details">
+        <div class="fn-icon">📦</div>
+        <div class="fn-name">Product Catalog</div>
+        <div class="fn-type">Read-Heavy</div>
+      </div>
+      <div class="fn-card" data-tip="Manages cart state and session data">
+        <div class="fn-icon">🛒</div>
+        <div class="fn-name">Shopping Cart</div>
+        <div class="fn-type">Session State</div>
+      </div>
+    </div>
+    <div class="function-row">
+      <div class="fn-card" data-tip="Processes payments via external payment APIs">
+        <div class="fn-icon">💳</div>
+        <div class="fn-name">Payment Handler</div>
+        <div class="fn-type">External Gateway</div>
+      </div>
+      <div class="fn-card" data-tip="Orchestrates order workflow and fulfillment">
+        <div class="fn-icon">📋</div>
+        <div class="fn-name">Order Processing</div>
+        <div class="fn-type">Orchestrator</div>
+      </div>
+      <div class="fn-card" data-tip="Tracks stock levels; triggers reorder events">
+        <div class="fn-icon">📊</div>
+        <div class="fn-name">Inventory Mgmt</div>
+        <div class="fn-type">Event-Driven</div>
+      </div>
+    </div>
+    <div class="function-row">
+      <div class="fn-card" data-tip="Sends transactional emails and push notifications">
+        <div class="fn-icon">🔔</div>
+        <div class="fn-name">Notifications</div>
+        <div class="fn-type">Async / Queue</div>
+      </div>
+      <div class="fn-card" data-tip="Manages user profiles and preferences">
+        <div class="fn-icon">👤</div>
+        <div class="fn-name">User Service</div>
+        <div class="fn-type">CRUD</div>
+      </div>
+      <div class="fn-card" style="opacity:0.3; pointer-events:none;"></div>
+    </div>
+  </div>
+
+  <!-- MANAGED SERVICES -->
+  <div class="lane" style="padding: 10px 6px; gap: 8px;">
+
+    <div class="service-group" style="width:100%;">
+      <div class="sg-label">Data Services</div>
+      <div class="sg-grid">
+        <div class="svc-card">
+          <div class="svc-icon">🔐</div>
+          <div class="svc-name">Identity &amp; Auth</div>
+          <div class="svc-desc">OAuth / JWT / SSO</div>
+        </div>
+        <div class="svc-card">
+          <div class="svc-icon">🗄</div>
+          <div class="svc-name">NoSQL Database</div>
+          <div class="svc-desc">Key-Value / Document</div>
+        </div>
+        <div class="svc-card">
+          <div class="svc-icon">🌍</div>
+          <div class="svc-name">External APIs</div>
+          <div class="svc-desc">Payment / Tax / Shipping</div>
+        </div>
+        <div class="svc-card">
+          <div class="svc-icon">📧</div>
+          <div class="svc-name">Email Service</div>
+          <div class="svc-desc">Transactional Mail</div>
+        </div>
+        <div class="svc-card">
+          <div class="svc-icon">⚡</div>
+          <div class="svc-name">Cache Layer</div>
+          <div class="svc-desc">In-Memory / Redis</div>
+        </div>
+        <div class="svc-card">
+          <div class="svc-icon">🪣</div>
+          <div class="svc-name">Object Storage</div>
+          <div class="svc-desc">Images &amp; Assets</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="service-group" style="width:100%;">
+      <div class="sg-label">Operations</div>
+      <div class="sg-grid">
+        <div class="svc-card">
+          <div class="svc-icon">📈</div>
+          <div class="svc-name">Monitoring</div>
+          <div class="svc-desc">Logs &amp; Metrics</div>
+        </div>
+        <div class="svc-card">
+          <div class="svc-icon">🔒</div>
+          <div class="svc-name">Secrets Vault</div>
+          <div class="svc-desc">Keys &amp; Credentials</div>
+        </div>
+        <div class="svc-card">
+          <div class="svc-icon">🌐</div>
+          <div class="svc-name">CDN / Edge Cache</div>
+          <div class="svc-desc">Static &amp; Dynamic</div>
+        </div>
+        <div class="svc-card">
+          <div class="svc-icon">🛡</div>
+          <div class="svc-name">Access Policies</div>
+          <div class="svc-desc">IAM / RBAC Controls</div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- Event Bus -->
+<div class="event-bus">
+  <div class="eb-label">⚡ EVENT BUS / MESSAGE QUEUE</div>
+  <div class="eb-events">
+    <span class="ev-tag">OrderPlaced</span>
+    <span class="ev-tag">PaymentConfirmed</span>
+    <span class="ev-tag">InventoryLow</span>
+    <span class="ev-tag">UserSignup</span>
+    <span class="ev-tag">NotificationSent</span>
+    <span class="ev-tag">CartAbandoned</span>
+  </div>
+</div>
+
+<!-- Security Layer -->
+<div class="security-layer">
+  <div class="sl-label">Security Layer:</div>
+  <div class="sl-items">
+    <span class="sl-tag">IAM Policies</span>
+    <span class="sl-tag">VPC Config</span>
+    <span class="sl-tag">Encryption at Rest</span>
+    <span class="sl-tag">TLS/mTLS</span>
+    <span class="sl-tag">WAF Rules</span>
+    <span class="sl-tag">Audit Logging</span>
+    <span class="sl-tag">Least Privilege</span>
+  </div>
+</div>
+
+<!-- Legend -->
+<div class="legend" style="margin-top:8px;">
+  <div class="legend-box">
+    <div class="legend-title">Data Flow Legend</div>
+    <div class="legend-item">
+      <div class="li-arrow"></div>
+      <span class="li-text">Synchronous Request</span>
+    </div>
+    <div class="legend-item">
+      <div class="li-arrow-dashed"></div>
+      <span class="li-text">Async / Event Trigger</span>
+    </div>
+  </div>
+  <div class="legend-box">
+    <div class="legend-title">Key Characteristics</div>
+    <div class="kc-item"><div class="kc-dot"></div>Zero server management</div>
+    <div class="kc-item"><div class="kc-dot"></div>Auto-scales per function</div>
+    <div class="kc-item"><div class="kc-dot"></div>Pay-per-invocation billing</div>
+    <div class="kc-item"><div class="kc-dot"></div>Event-driven &amp; decoupled</div>
+    <div class="kc-item"><div class="kc-dot"></div>Built-in high availability</div>
+  </div>
+
+</div>
+
+<div style="text-align:center; margin-top:10px;">
+  <p style="font-size:0.6rem; font-family:'JetBrains Mono',monospace; color:var(--text-dim); letter-spacing:0.06em;">Serverless E-Commerce Architecture — Course Reference Material &nbsp;|&nbsp; Provider-Agnostic Design Pattern</p>
+</div>
+
+</body>
+</html>
