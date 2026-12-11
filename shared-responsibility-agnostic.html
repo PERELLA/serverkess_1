@@ -18,16 +18,10 @@
     --customer-accent: #3fb950;
     --text: #e6edf3;
     --text-muted: #8b949e;
-    --text-dim: #6e7681;
+    --text-dim: #848d97;
   }
-
-  body {
-    background: var(--bg);
-    color: var(--text);
-    font-family: 'Syne', sans-serif;
-    min-height: 100vh;
-    padding: 32px 24px;
-  }
+  html, body { margin: 0; padding: 0; background: transparent; }
+  .page { background: var(--bg); color: var(--text); font-family: 'Syne', sans-serif; min-height: 100vh; padding: 32px 24px; }
 
   .header {
     text-align: center;
@@ -203,9 +197,17 @@
   .dot-provider { background: var(--provider-accent); }
   .dot-shared   { background: var(--shared-accent); }
   .dot-customer { background: var(--customer-accent); }
+
+  /* Accessibility additions */
+  :focus-visible { outline: 2px solid #388bfd; outline-offset: 2px; }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { transition: none !important; animation: none !important; }
+    .card:hover { transform: none !important; }
+  }
 </style>
 </head>
 <body>
+<main class="page">
 
 <div class="header">
   <h1>Shared Responsibility Model</h1>
@@ -219,7 +221,7 @@
   <div class="column col-provider">
     <div class="col-header">
       <div><span class="col-badge badge-provider">Provider Managed</span></div>
-      <div class="col-title">☁ Cloud Provider</div>
+      <h2 class="col-title"><span aria-hidden="true">☁</span> Cloud Provider</h2>
       <div class="col-subtitle">Infrastructure &amp; Platform Layer</div>
     </div>
     <div class="items-list">
@@ -258,7 +260,7 @@
   <div class="column col-shared">
     <div class="col-header">
       <div><span class="col-badge badge-shared">Joint Ownership</span></div>
-      <div class="col-title">⚡ Shared</div>
+      <h2 class="col-title"><span aria-hidden="true">⚡</span> Shared</h2>
       <div class="col-subtitle">Collaborative Security Controls</div>
     </div>
     <div class="items-list">
@@ -297,7 +299,7 @@
   <div class="column col-customer">
     <div class="col-header">
       <div><span class="col-badge badge-customer">Customer Managed</span></div>
-      <div class="col-title">🔐 Customer</div>
+      <h2 class="col-title"><span aria-hidden="true">🔐</span> Customer</h2>
       <div class="col-subtitle">Your Security Responsibilities</div>
     </div>
     <div class="items-list">
@@ -344,5 +346,6 @@
   <p style="margin-top:6px; font-size:0.62rem; color:var(--text-dim);">Serverless Architecture Course — Reference Material</p>
 </div>
 
+</main>
 </body>
 </html>

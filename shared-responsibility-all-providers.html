@@ -17,21 +17,15 @@
     --shared-accent: #bc8cff;
     --customer-accent: #3fb950;
     --aws: #ff9900;
-    --azure: #0078d4;
+    --azure: #4da3ff;
     --gcp: #4285f4;
-    --oci: #c74634;
+    --oci: #ff8070;
     --text: #e6edf3;
     --text-muted: #8b949e;
-    --text-dim: #6e7681;
+    --text-dim: #848d97;
   }
-
-  body {
-    background: var(--bg);
-    color: var(--text);
-    font-family: 'Syne', sans-serif;
-    min-height: 100vh;
-    padding: 32px 24px;
-  }
+  html, body { margin: 0; padding: 0; background: transparent; }
+  .page { background: var(--bg); color: var(--text); font-family: 'Syne', sans-serif; min-height: 100vh; padding: 32px 24px; }
 
   .header {
     text-align: center;
@@ -143,9 +137,10 @@
 
   .ptab {
     flex: 1;
+    min-height: 32px;
     padding: 6px 4px;
     text-align: center;
-    font-size: 0.62rem;
+    font-size: 0.75rem;
     font-family: 'JetBrains Mono', monospace;
     font-weight: 600;
     cursor: pointer;
@@ -164,8 +159,8 @@
 
   .ptab:hover { color: var(--text); }
 
-  .provider-content { display: none; }
-  .provider-content.active { display: block; }
+  
+  [hidden] { display: none !important; }
 
   .items-list {
     padding: 12px 14px;
@@ -239,18 +234,26 @@
   .dot-provider { background: var(--provider-accent); }
   .dot-shared   { background: var(--shared-accent); }
   .dot-customer { background: var(--customer-accent); }
+
+  /* Accessibility additions */
+  :focus-visible { outline: 2px solid #388bfd; outline-offset: 2px; }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { transition: none !important; animation: none !important; }
+    .card:hover { transform: none !important; }
+  }
 </style>
 </head>
 <body>
+<main class="page">
 
 <div class="header">
   <h1>Shared Responsibility Model</h1>
   <p class="subtitle">Serverless Architecture — Security Ownership Matrix</p>
   <div class="provider-pills">
-    <span class="provider-pill pill-aws">▲ AWS</span>
-    <span class="provider-pill pill-azure">⬡ Azure</span>
-    <span class="provider-pill pill-gcp">◆ GCP</span>
-    <span class="provider-pill pill-oci">● Oracle Cloud</span>
+    <span class="provider-pill pill-aws"><span aria-hidden="true">▲</span> AWS</span>
+    <span class="provider-pill pill-azure"><span aria-hidden="true">⬡</span> Azure</span>
+    <span class="provider-pill pill-gcp"><span aria-hidden="true">◆</span> GCP</span>
+    <span class="provider-pill pill-oci"><span aria-hidden="true">●</span> Oracle Cloud</span>
   </div>
 </div>
 
@@ -260,19 +263,19 @@
   <div class="column col-provider">
     <div class="col-header">
       <div><span class="col-badge badge-provider">Provider Managed</span></div>
-      <div class="col-title">☁ Cloud Provider</div>
+      <h2 class="col-title"><span aria-hidden="true">☁</span> Cloud Provider</h2>
       <div class="col-subtitle">Infrastructure &amp; Platform Layer</div>
     </div>
 
     <!-- Provider tabs -->
-    <div class="provider-tabs">
-      <button class="ptab active-aws" onclick="switchProvider('aws')">AWS</button>
-      <button class="ptab" onclick="switchProvider('azure')">Azure</button>
-      <button class="ptab" onclick="switchProvider('gcp')">GCP</button>
-      <button class="ptab" onclick="switchProvider('oci')">OCI</button>
+    <div class="provider-tabs" role="tablist" aria-label="Cloud provider">
+      <button class="ptab active-aws" role="tab" id="tab-aws" data-p="aws" aria-controls="pane-aws" aria-selected="true" tabindex="0">AWS</button>
+      <button class="ptab" role="tab" id="tab-azure" data-p="azure" aria-controls="pane-azure" aria-selected="false" tabindex="-1">Azure</button>
+      <button class="ptab" role="tab" id="tab-gcp" data-p="gcp" aria-controls="pane-gcp" aria-selected="false" tabindex="-1">GCP</button>
+      <button class="ptab" role="tab" id="tab-oci" data-p="oci" aria-controls="pane-oci" aria-selected="false" tabindex="-1" aria-label="Oracle Cloud (OCI)">OCI</button>
     </div>
 
-    <div id="pane-aws" class="provider-content active items-list">
+    <div id="pane-aws" role="tabpanel" aria-labelledby="tab-aws" class="provider-content items-list">
       <div class="item"><div class="item-title">Physical Servers</div><div class="item-service">AWS Nitro System / Hosted Hardware</div><div class="item-desc">Data center hardware, racks, and physical compute infrastructure</div></div>
       <div class="item"><div class="item-title">Hypervisors</div><div class="item-service">AWS Nitro Hypervisor</div><div class="item-desc">Virtualization layer managing isolated execution environments</div></div>
       <div class="item"><div class="item-title">Network Infrastructure</div><div class="item-service">VPC / AWS Global Backbone</div><div class="item-desc">Physical networking, switches, and backbone connectivity</div></div>
@@ -282,7 +285,7 @@
       <div class="item"><div class="item-title">Availability &amp; Redundancy</div><div class="item-service">Multi-AZ / Global Infra</div><div class="item-desc">SLA-backed uptime, failover, and disaster recovery of platform</div></div>
     </div>
 
-    <div id="pane-azure" class="provider-content items-list">
+    <div id="pane-azure" role="tabpanel" aria-labelledby="tab-azure" class="provider-content items-list" hidden>
       <div class="item"><div class="item-title">Physical Servers</div><div class="item-service">Azure Hardware / DCaaS</div><div class="item-desc">Data center hardware, racks, and physical compute infrastructure</div></div>
       <div class="item"><div class="item-title">Hypervisors</div><div class="item-service">Azure Hyper-V / Gen2 VMs</div><div class="item-desc">Virtualization layer managing isolated execution environments</div></div>
       <div class="item"><div class="item-title">Network Infrastructure</div><div class="item-service">Azure VNet / ExpressRoute</div><div class="item-desc">Physical networking, switches, and backbone connectivity</div></div>
@@ -292,7 +295,7 @@
       <div class="item"><div class="item-title">Availability &amp; Redundancy</div><div class="item-service">Azure Regions / Zones</div><div class="item-desc">SLA-backed uptime, failover, and disaster recovery of platform</div></div>
     </div>
 
-    <div id="pane-gcp" class="provider-content items-list">
+    <div id="pane-gcp" role="tabpanel" aria-labelledby="tab-gcp" class="provider-content items-list" hidden>
       <div class="item"><div class="item-title">Physical Servers</div><div class="item-service">GCP Custom Silicon / Titanium Security</div><div class="item-desc">Data center hardware, racks, and physical compute infrastructure</div></div>
       <div class="item"><div class="item-title">Hypervisors</div><div class="item-service">KVM-based Hypervisor</div><div class="item-desc">Virtualization layer managing isolated execution environments</div></div>
       <div class="item"><div class="item-title">Network Infrastructure</div><div class="item-service">VPC / Cloud Interconnect</div><div class="item-desc">Physical networking, switches, and backbone connectivity</div></div>
@@ -302,7 +305,7 @@
       <div class="item"><div class="item-title">Availability &amp; Redundancy</div><div class="item-service">Multi-Region / Global LB</div><div class="item-desc">SLA-backed uptime, failover, and disaster recovery of platform</div></div>
     </div>
 
-    <div id="pane-oci" class="provider-content items-list">
+    <div id="pane-oci" role="tabpanel" aria-labelledby="tab-oci" class="provider-content items-list" hidden>
       <div class="item"><div class="item-title">Physical Servers</div><div class="item-service">OCI Bare Metal Compute</div><div class="item-desc">Data center hardware, racks, and physical compute infrastructure</div></div>
       <div class="item"><div class="item-title">Hypervisors</div><div class="item-service">OCI KVM Hypervisor</div><div class="item-desc">Virtualization layer managing isolated execution environments</div></div>
       <div class="item"><div class="item-title">Network Infrastructure</div><div class="item-service">VCN / FastConnect</div><div class="item-desc">Physical networking, switches, and backbone connectivity</div></div>
@@ -317,7 +320,7 @@
   <div class="column col-shared">
     <div class="col-header">
       <div><span class="col-badge badge-shared">Joint Ownership</span></div>
-      <div class="col-title">⚡ Shared</div>
+      <h2 class="col-title"><span aria-hidden="true">⚡</span> Shared</h2>
       <div class="col-subtitle">Collaborative Security Controls</div>
     </div>
     <div class="items-list">
@@ -335,7 +338,7 @@
   <div class="column col-customer">
     <div class="col-header">
       <div><span class="col-badge badge-customer">Customer Managed</span></div>
-      <div class="col-title">🔐 Customer</div>
+      <h2 class="col-title"><span aria-hidden="true">🔐</span> Customer</h2>
       <div class="col-subtitle">Your Security Responsibilities</div>
     </div>
     <div class="items-list">
@@ -362,20 +365,29 @@
 </div>
 
 <script>
-  const tabs = document.querySelectorAll('.ptab');
-  const providers = ['aws','azure','gcp','oci'];
-
-  function switchProvider(id) {
-    providers.forEach(p => {
-      document.getElementById('pane-' + p).classList.remove('active');
-    });
+  const tabs = [...document.querySelectorAll('[role="tab"]')];
+  function activate(tab) {
     tabs.forEach(t => {
-      t.classList.remove('active-aws','active-azure','active-gcp','active-oci');
+      const on = t === tab;
+      t.setAttribute('aria-selected', on);
+      t.tabIndex = on ? 0 : -1;
+      t.className = 'ptab' + (on ? ' active-' + t.dataset.p : '');
+      document.getElementById(t.getAttribute('aria-controls')).hidden = !on;
     });
-    document.getElementById('pane-' + id).classList.add('active');
-    const idx = providers.indexOf(id);
-    tabs[idx].classList.add('active-' + id);
+    tab.focus();
   }
+  tabs.forEach((t, i) => {
+    t.addEventListener('click', () => activate(t));
+    t.addEventListener('keydown', e => {
+      let j = null;
+      if (e.key === 'ArrowRight') j = (i + 1) % tabs.length;
+      if (e.key === 'ArrowLeft')  j = (i - 1 + tabs.length) % tabs.length;
+      if (e.key === 'Home') j = 0;
+      if (e.key === 'End')  j = tabs.length - 1;
+      if (j !== null) { e.preventDefault(); activate(tabs[j]); }
+    });
+  });
 </script>
+</main>
 </body>
 </html>

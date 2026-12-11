@@ -23,16 +23,11 @@
     --yellow: #e3b341;
     --text: #d1e8d5;
     --text-muted: #7aab82;
-    --text-dim: #4a7055;
-    --arrow: #2a5038;
+    --text-dim: #6b9477;
+    --arrow: #5f8a6c;
   }
-
-  body {
-    background: var(--bg);
-    color: var(--text);
-    font-family: 'Syne', sans-serif;
-    padding: 28px 20px;
-  }
+  html, body { margin: 0; padding: 0; background: transparent; }
+  .page { background: var(--bg); color: var(--text); font-family: 'Syne', sans-serif; padding: 28px 20px; }
 
   .header {
     text-align: center;
@@ -428,27 +423,17 @@
     overflow: hidden;
   }
 
-  /* Tooltip */
-  .fn-card[data-tip]:hover::after {
-    content: attr(data-tip);
-    position: absolute;
-    bottom: calc(100% + 6px);
-    left: 50%;
-    transform: translateX(-50%);
-    background: #1c2333;
-    border: 1px solid var(--border-light);
-    color: var(--text);
-    font-size: 0.6rem;
-    padding: 5px 8px;
-    border-radius: 5px;
-    white-space: nowrap;
-    z-index: 10;
-    font-family: 'JetBrains Mono', monospace;
-    pointer-events: none;
+  /* Accessibility additions */
+  :focus-visible { outline: 2px solid #388bfd; outline-offset: 2px; }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { transition: none !important; animation: none !important; }
+    .card:hover { transform: none !important; }
   }
+  .fn-tip { font-size: 0.6rem; color: var(--text-muted); margin-top: 4px; line-height: 1.4; }
 </style>
 </head>
 <body>
+<main class="page">
 
 <div class="header">
   <h1>Serverless E-Commerce Platform Architecture</h1>
@@ -475,17 +460,17 @@
   <!-- CLIENTS -->
   <div class="lane" style="padding-top:16px;">
     <div class="client-box">
-      <div class="client-icon">🖥</div>
+      <div class="client-icon"><span aria-hidden="true">🖥</span></div>
       <div class="client-label">Web App</div>
       <div class="client-sub">React / Vue.js</div>
     </div>
     <div class="client-box">
-      <div class="client-icon">📱</div>
+      <div class="client-icon"><span aria-hidden="true">📱</span></div>
       <div class="client-label">Mobile App</div>
       <div class="client-sub">iOS / Android</div>
     </div>
     <div class="client-box">
-      <div class="client-icon">🛠</div>
+      <div class="client-icon"><span aria-hidden="true">🛠</span></div>
       <div class="client-label">Admin Dashboard</div>
       <div class="client-sub">Internal Tools</div>
     </div>
@@ -494,7 +479,7 @@
   <!-- API GATEWAY -->
   <div class="lane" style="justify-content: center;">
     <div class="gateway-box">
-      <div class="gateway-icon">🌐</div>
+      <div class="gateway-icon"><span aria-hidden="true">🌐</span></div>
       <div class="gateway-label">API Gateway</div>
       <div class="gateway-features">
         <div class="gf-tag">Auth / JWT</div>
@@ -509,51 +494,59 @@
   <!-- FUNCTIONS -->
   <div class="functions-area">
     <div class="function-row">
-      <div class="fn-card" data-tip="Validates JWT tokens, enforces OAuth scopes">
-        <div class="fn-icon">🔑</div>
+      <div class="fn-card">
+        <div class="fn-icon"><span aria-hidden="true">🔑</span></div>
         <div class="fn-name">Authorizer</div>
         <div class="fn-type">JWT / OAuth</div>
+        <div class="fn-tip">Validates JWT tokens, enforces OAuth scopes</div>
       </div>
-      <div class="fn-card" data-tip="Handles catalog search, filtering, and details">
-        <div class="fn-icon">📦</div>
+      <div class="fn-card">
+        <div class="fn-icon"><span aria-hidden="true">📦</span></div>
         <div class="fn-name">Product Catalog</div>
         <div class="fn-type">Read-Heavy</div>
+        <div class="fn-tip">Handles catalog search, filtering, and details</div>
       </div>
-      <div class="fn-card" data-tip="Manages cart state and session data">
-        <div class="fn-icon">🛒</div>
+      <div class="fn-card">
+        <div class="fn-icon"><span aria-hidden="true">🛒</span></div>
         <div class="fn-name">Shopping Cart</div>
         <div class="fn-type">Session State</div>
+        <div class="fn-tip">Manages cart state and session data</div>
       </div>
     </div>
     <div class="function-row">
-      <div class="fn-card" data-tip="Processes payments via external payment APIs">
-        <div class="fn-icon">💳</div>
+      <div class="fn-card">
+        <div class="fn-icon"><span aria-hidden="true">💳</span></div>
         <div class="fn-name">Payment Handler</div>
         <div class="fn-type">External Gateway</div>
+        <div class="fn-tip">Processes payments via external payment APIs</div>
       </div>
-      <div class="fn-card" data-tip="Orchestrates order workflow and fulfillment">
-        <div class="fn-icon">📋</div>
+      <div class="fn-card">
+        <div class="fn-icon"><span aria-hidden="true">📋</span></div>
         <div class="fn-name">Order Processing</div>
         <div class="fn-type">Orchestrator</div>
+        <div class="fn-tip">Orchestrates order workflow and fulfillment</div>
       </div>
-      <div class="fn-card" data-tip="Tracks stock levels; triggers reorder events">
-        <div class="fn-icon">📊</div>
+      <div class="fn-card">
+        <div class="fn-icon"><span aria-hidden="true">📊</span></div>
         <div class="fn-name">Inventory Mgmt</div>
         <div class="fn-type">Event-Driven</div>
+        <div class="fn-tip">Tracks stock levels; triggers reorder events</div>
       </div>
     </div>
     <div class="function-row">
-      <div class="fn-card" data-tip="Sends transactional emails and push notifications">
-        <div class="fn-icon">🔔</div>
+      <div class="fn-card">
+        <div class="fn-icon"><span aria-hidden="true">🔔</span></div>
         <div class="fn-name">Notifications</div>
         <div class="fn-type">Async / Queue</div>
+        <div class="fn-tip">Sends transactional emails and push notifications</div>
       </div>
-      <div class="fn-card" data-tip="Manages user profiles and preferences">
-        <div class="fn-icon">👤</div>
+      <div class="fn-card">
+        <div class="fn-icon"><span aria-hidden="true">👤</span></div>
         <div class="fn-name">User Service</div>
         <div class="fn-type">CRUD</div>
+        <div class="fn-tip">Manages user profiles and preferences</div>
       </div>
-      <div class="fn-card" style="opacity:0.3; pointer-events:none;"></div>
+      <div class="fn-card" aria-hidden="true" style="opacity:0.3; pointer-events:none;"></div>
     </div>
   </div>
 
@@ -564,32 +557,32 @@
       <div class="sg-label">Data Services</div>
       <div class="sg-grid">
         <div class="svc-card">
-          <div class="svc-icon">🔐</div>
+          <div class="svc-icon"><span aria-hidden="true">🔐</span></div>
           <div class="svc-name">Identity &amp; Auth</div>
           <div class="svc-desc">OAuth / JWT / SSO</div>
         </div>
         <div class="svc-card">
-          <div class="svc-icon">🗄</div>
+          <div class="svc-icon"><span aria-hidden="true">🗄</span></div>
           <div class="svc-name">NoSQL Database</div>
           <div class="svc-desc">Key-Value / Document</div>
         </div>
         <div class="svc-card">
-          <div class="svc-icon">🌍</div>
+          <div class="svc-icon"><span aria-hidden="true">🌍</span></div>
           <div class="svc-name">External APIs</div>
           <div class="svc-desc">Payment / Tax / Shipping</div>
         </div>
         <div class="svc-card">
-          <div class="svc-icon">📧</div>
+          <div class="svc-icon"><span aria-hidden="true">📧</span></div>
           <div class="svc-name">Email Service</div>
           <div class="svc-desc">Transactional Mail</div>
         </div>
         <div class="svc-card">
-          <div class="svc-icon">⚡</div>
+          <div class="svc-icon"><span aria-hidden="true">⚡</span></div>
           <div class="svc-name">Cache Layer</div>
           <div class="svc-desc">In-Memory / Redis</div>
         </div>
         <div class="svc-card">
-          <div class="svc-icon">🪣</div>
+          <div class="svc-icon"><span aria-hidden="true">🪣</span></div>
           <div class="svc-name">Object Storage</div>
           <div class="svc-desc">Images &amp; Assets</div>
         </div>
@@ -600,22 +593,22 @@
       <div class="sg-label">Operations</div>
       <div class="sg-grid">
         <div class="svc-card">
-          <div class="svc-icon">📈</div>
+          <div class="svc-icon"><span aria-hidden="true">📈</span></div>
           <div class="svc-name">Monitoring</div>
           <div class="svc-desc">Logs &amp; Metrics</div>
         </div>
         <div class="svc-card">
-          <div class="svc-icon">🔒</div>
+          <div class="svc-icon"><span aria-hidden="true">🔒</span></div>
           <div class="svc-name">Secrets Vault</div>
           <div class="svc-desc">Keys &amp; Credentials</div>
         </div>
         <div class="svc-card">
-          <div class="svc-icon">🌐</div>
+          <div class="svc-icon"><span aria-hidden="true">🌐</span></div>
           <div class="svc-name">CDN / Edge Cache</div>
           <div class="svc-desc">Static &amp; Dynamic</div>
         </div>
         <div class="svc-card">
-          <div class="svc-icon">🛡</div>
+          <div class="svc-icon"><span aria-hidden="true">🛡</span></div>
           <div class="svc-name">Access Policies</div>
           <div class="svc-desc">IAM / RBAC Controls</div>
         </div>
@@ -627,7 +620,7 @@
 
 <!-- Event Bus -->
 <div class="event-bus">
-  <div class="eb-label">⚡ EVENT BUS / MESSAGE QUEUE</div>
+  <div class="eb-label"><span aria-hidden="true">⚡</span> EVENT BUS / MESSAGE QUEUE</div>
   <div class="eb-events">
     <span class="ev-tag">OrderPlaced</span>
     <span class="ev-tag">PaymentConfirmed</span>
@@ -680,5 +673,6 @@
   <p style="font-size:0.6rem; font-family:'JetBrains Mono',monospace; color:var(--text-dim); letter-spacing:0.06em;">Serverless E-Commerce Architecture — Course Reference Material &nbsp;|&nbsp; Provider-Agnostic Design Pattern</p>
 </div>
 
+</main>
 </body>
 </html>
